@@ -9,7 +9,8 @@
 #   - pull_request:  build + test image, build Sphinx HTML.
 #   - push tag v*:   build + push :<semver>.
 #
-# Fern previews for docs/fern run from copy-pr-bot mirror branches:
+# Fern checks and previews for docs/fern run from copy-pr-bot mirror branches
+# through reusable workflows:
 #   - fern-docs-preview-copy.yml          (push pull-request/<N>: build + comment)
 #   - fern-docs-preview-delete-copy.yml   (pull_request_target closed: delete preview)
 

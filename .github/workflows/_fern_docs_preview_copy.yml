@@ -74,7 +74,7 @@
 # release from npm before it reads the Fern token. To run a patched CLI, set
 # `fern-package` to a fern-api-*.tgz release asset URL from
 # github.com/mikemckiernan/fern and `fern-package-sha256` to its digest.
-
+#
 name: "Preview Fern Docs"
 
 on:
@@ -244,13 +244,6 @@ jobs:
           fi
           fern --version
 
-      - name: Check docs
-        env:
-          FERN_DIRECTORY: ${{ inputs.fern-directory }}
-        run: |
-          cd "$(dirname "$FERN_DIRECTORY")"
-          fern check
-
       - name: Detect Fern libraries field
         id: libraries
         env:
@@ -268,6 +261,27 @@ jobs:
           role-to-assume: ${{ secrets.DOCS_FERN_AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ inputs.aws-region }}
           mask-aws-account-id: true
+
+      - name: Check docs
+        env:
+          FERN_DIRECTORY: ${{ inputs.fern-directory }}
+        run: |
+          cd "$(dirname "$FERN_DIRECTORY")"
+          fern check --warnings
+
+      - name: Check MDX
+        env:
+          FERN_DIRECTORY: ${{ inputs.fern-directory }}
+        run: |
+          cd "$(dirname "$FERN_DIRECTORY")"
+          fern docs md check
+
+      - name: Check broken links
+        env:
+          FERN_DIRECTORY: ${{ inputs.fern-directory }}
+        run: |
+          cd "$(dirname "$FERN_DIRECTORY")"
+          fern docs broken-links --strict
 
       - name: Read Fern token
         uses: aws-actions/aws-secretsmanager-get-secrets@2297f9a879480a9e3af9b293ed15c70caf8e1c88 # v3.0.2
