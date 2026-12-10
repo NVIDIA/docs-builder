@@ -41,6 +41,11 @@ on:
         required: false
         type: string
         default: fern-preview
+      node-version:
+        description: Node.js version used to run the Fern CLI
+        required: false
+        type: string
+        default: '24'
     secrets:
       DOCS_FERN_AWS_ROLE_TO_ASSUME:
         description: AWS IAM role ARN used to read the Fern token
@@ -74,10 +79,11 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22.12.0'
+          node-version: ${{ inputs.node-version }}
 
       - name: Install Fern CLI
-        run: npm install -g fern-api@5.56.3
+        # Fern applies the artifact project pin through its built-in version checks.
+        run: npm install -g fern-api@5.216.0
 
       - name: Detect Fern libraries field
         id: libraries

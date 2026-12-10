@@ -64,7 +64,11 @@ on:
         required: false
         type: string
         default: fern-preview-close
-
+      node-version:
+        description: Node.js version used to run the Fern CLI
+        required: false
+        type: string
+        default: '24'
     secrets:
       DOCS_FERN_AWS_ROLE_TO_ASSUME:
         description: AWS IAM role ARN used to read the Fern token
@@ -101,11 +105,12 @@ jobs:
         if: steps.preview.outputs.preview_url != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22.12.0'
+          node-version: ${{ inputs.node-version }}
 
       - name: Install Fern CLI
         if: steps.preview.outputs.preview_url != ''
-        run: npm install -g fern-api@5.80.2
+        # URL-based cleanup runs without a Fern project checkout.
+        run: npm install -g fern-api@5.216.0
 
       - name: Configure AWS credentials
         if: steps.preview.outputs.preview_url != ''
