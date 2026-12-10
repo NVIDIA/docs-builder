@@ -60,16 +60,11 @@ on:
         required: false
         type: string
         default: fern
-      fern-version:
-        description: fern-api version to install from npm (default is the version in fern.config.json)
-        required: false
-        type: string
-        default: ''
       node-version:
         description: Node.js version used to run the Fern CLI
         required: false
         type: string
-        default: '22.12.0'
+        default: '24'
     secrets:
       DOCS_FERN_AWS_ROLE_TO_ASSUME:
         description: AWS IAM role ARN used to read the Fern token
@@ -92,18 +87,12 @@ jobs:
       - name: Validate inputs
         env:
           FERN_DIRECTORY: ${{ inputs.fern-directory }}
-          FERN_VERSION: ${{ inputs.fern-version }}
           AWS_REGION_INPUT: ${{ inputs.aws-region }}
           NODE_VERSION: ${{ inputs.node-version }}
         run: |
           set -euo pipefail
-          SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
           if [[ ! "$FERN_DIRECTORY" =~ ^[A-Za-z0-9_][A-Za-z0-9_./-]*$ ]] || [[ "/$FERN_DIRECTORY/" == */../* ]]; then
             echo "::error::fern-directory must be a relative path without '..' segments"
-            exit 1
-          fi
-          if [ -n "$FERN_VERSION" ] && [[ ! "$FERN_VERSION" =~ $SEMVER ]]; then
-            echo "::error::fern-version must be an exact version such as 5.80.2"
             exit 1
           fi
           if [[ ! "$AWS_REGION_INPUT" =~ ^[a-z]{2}(-[a-z]+)+-[0-9]+$ ]]; then
@@ -111,7 +100,7 @@ jobs:
             exit 1
           fi
           if [[ ! "$NODE_VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
-            echo "::error::node-version must be a Node.js version such as 22.12.0"
+            echo "::error::node-version must be a Node.js version such as 24"
             exit 1
           fi
 
@@ -130,17 +119,20 @@ jobs:
       - name: Install Fern CLI
         env:
           FERN_CONFIG: ${{ inputs.fern-directory }}/fern.config.json
-          FERN_VERSION: ${{ inputs.fern-version }}
         run: |
           set -euo pipefail
           SEMVER='^[0-9]+\.[0-9]+\.[0-9]+$'
-          VERSION="${FERN_VERSION:-$(jq -r .version "$FERN_CONFIG")}"
+          if [ ! -f "$FERN_CONFIG" ]; then
+            echo "::error::Missing Fern project configuration at $FERN_CONFIG"
+            exit 1
+          fi
+          VERSION=$(jq -r '.version // ""' "$FERN_CONFIG")
           if [[ ! "$VERSION" =~ $SEMVER ]]; then
-            echo "::error::Fern CLI version '${VERSION}' must be an exact version such as 5.80.2"
+            echo "::error::$FERN_CONFIG must set an exact Fern CLI version such as 5.216.0"
             exit 1
           fi
           npm install -g "fern-api@${VERSION}"
-          fern --version
+          (cd "$(dirname "$FERN_CONFIG")" && fern --version)
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@e6de054238d6b7531b4efff3b6587d9aade6a06c # v6.2.3
