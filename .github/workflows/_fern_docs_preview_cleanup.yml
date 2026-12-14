@@ -117,7 +117,7 @@ jobs:
 
       - name: Read Fern token
         if: steps.preview.outputs.preview_url != ''
-        uses: aws-actions/aws-secretsmanager-get-secrets@e952bd7125c27e5be0060e50955b90a7e5addd99 # v4.0.0
+        uses: aws-actions/aws-secretsmanager-get-secrets@bead814eeb03652a37ff9666716466c9148f14c5 # v4.0.1
         with:
           secret-ids: |
             FERN_TOKEN,${{ secrets.DOCS_FERN_SECRET_ID }}
